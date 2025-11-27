@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apresentação Jurídica - Contrato de Compra e Venda</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Import Maps for React & Libraries (Fixed for Consistency) -->
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.2.0",
+    "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+    "framer-motion": "https://esm.sh/framer-motion@10.16.4?external=react,react-dom",
+    "lucide-react": "https://esm.sh/lucide-react@0.292.0?external=react",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #000;
+        font-family: 'Lato', sans-serif;
+      }
+      .font-heading { font-family: 'Inter', sans-serif; }
+      .font-body { font-family: 'Lato', sans-serif; }
+      
+      /* Scrollbar hide */
+      ::-webkit-scrollbar {
+        width: 0px;
+        background: transparent;
+      }
+      
+      /* Gradient Text Utility */
+      .text-gradient {
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        background-image: linear-gradient(to right, #ffffff, #C8D1D9, #3282B8);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+      import React, { useState, useEffect, useCallback } from 'react';
+      import { createRoot } from 'react-dom/client';
+      import { motion, AnimatePresence } from 'framer-motion';
+      import { Scale, Gavel, BookOpen, Pilcrow, Library, User, DollarSign, FileText, AlertTriangle, CheckCircle, Shield, ScrollText, Key, Calendar, MapPin, Award } from 'lucide-react';
+
+      // --- Components ---
+
+      // Background with subtle animated watermarks
+      const LegalBackground = () => {
+        return (
+          <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none">
+            {/* Base Gradient */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0A1B2A] via-[#113B4F] to-[#000000]" />
+            
+            {/* Animated Gradient Overlay */}
+            <motion.div 
+              animate={{ opacity: [0.4, 0.6, 0.4] }}
+              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(50,130,184,0.1),transparent_70%)]"
+            />
+
+            {/* Scale (Themis) */}
+            <motion.div 
+              className="absolute top-[-5%] right-[-5%] opacity-[0.05] text-[#C8D1D9]"
+              initial={{ rotate: -10 }}
+              animate={{ rotate: 0 }}
+              transition={{ duration: 20, repeat: Infinity, repeatType: "mirror" }}
+            >
+              <Scale size={800} strokeWidth={0.5} />
+            </motion.div>
+
+            {/* Gavel */}
+            <motion.div 
+              className="absolute bottom-[-10%] left-[-5%] opacity-[0.08] text-[#3282B8]"
+              initial={{ rotate: 45 }}
+              animate={{ rotate: 55 }}
+              transition={{ duration: 15, repeat: Infinity, repeatType: "mirror" }}
+            >
+              <Gavel size={600} strokeWidth={0.8} />
+            </motion.div>
+
+            {/* Paragraph Symbol */}
+            <motion.div 
+              className="absolute top-[40%] left-[20%] opacity-[0.03] text-white"
+              animate={{ y: [0, -30, 0] }}
+              transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <Pilcrow size={300} strokeWidth={1} />
+            </motion.div>
+
+            {/* Book */}
+            <div className="absolute top-[10%] left-[5%] opacity-[0.04] text-[#C8D1D9]">
+              <BookOpen size={400} strokeWidth={0.5} />
+            </div>
+
+            {/* Columns */}
+            <div className="absolute bottom-[5%] right-[20%] opacity-[0.04] text-[#C8D1D9]">
+              <Library size={350} strokeWidth={0.5} />
+            </div>
+
+            {/* Grid Pattern */}
+            <div className="absolute inset-0 opacity-[0.03]" 
+                 style={{ backgroundImage: 'radial-gradient(#fff 1px, transparent 1px)', backgroundSize: '40px 40px' }}>
+            </div>
+          </div>
+        );
+      };
+
+      // Glassmorphism Card
+      const Card = ({ children, className = "", delay = 0 }) => (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: delay, ease: "easeOut" }}
+          className={`bg-[#113B4F]/40 backdrop-blur-md border border-[#3282B8]/30 rounded-2xl p-6 shadow-xl hover:shadow-[#3282B8]/20 hover:-translate-y-1 transition-all duration-300 ${className}`}
+        >
+          {children}
+        </motion.div>
+      );
+
+      // Article Badge
+      const ArticleBadge = ({ children }) => (
+        <span className="inline-block px-3 py-1 mb-2 text-xs font-bold tracking-wider text-[#0A1B2A] bg-[#C8D1D9] rounded-full shadow-lg font-heading">
+          {children}
+        </span>
+      );
+
+      // Slide Title
+      const SlideTitle = ({ children, subtitle }) => (
+        <div className="mb-8 text-center relative z-10 w-full">
+          <motion.h2 
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-4xl md:text-5xl font-bold font-heading text-white tracking-tight drop-shadow-lg"
+          >
+            {children}
+          </motion.h2>
+          {subtitle && (
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2 }}
+              className="flex flex-col items-center mt-2"
+            >
+               <span className="text-[#3282B8] text-lg uppercase tracking-widest font-bold">{subtitle}</span>
+               <div className="w-24 h-1 bg-[#3282B8] mt-2 rounded-full" />
+            </motion.div>
+          )}
+        </div>
+      );
+
+      // Progress Bar
+      const ProgressBar = ({ current, total }) => {
+        const progress = ((current + 1) / total) * 100;
+        return (
+          <div className="fixed top-0 left-0 right-0 h-1.5 bg-[#000]/50 z-50">
+            <motion.div 
+              className="h-full bg-gradient-to-r from-[#3282B8] to-[#60A5FA] shadow-[0_0_10px_rgba(50,130,184,0.8)]"
+              initial={{ width: 0 }}
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.5 }}
+            />
+          </div>
+        );
+      };
+
+      // Navigation Buttons
+      const NavButton = ({ direction, onClick, disabled }) => (
+        <button
+          onClick={onClick}
+          disabled={disabled}
+          className={`fixed top-1/2 -translate-y-1/2 z-40 p-4 rounded-full text-white transition-all duration-300 backdrop-blur-sm
+            ${direction === 'left' ? 'left-4' : 'right-4'}
+            ${disabled ? 'opacity-0 cursor-default' : 'opacity-40 hover:opacity-100 hover:bg-[#3282B8]/20 cursor-pointer'}
+          `}
+        >
+          {direction === 'left' ? (
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          ) : (
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          )}
+        </button>
+      );
+
+      // --- Main Application ---
+      
+      const TOTAL_SLIDES = 13;
+
+      const App = () => {
+        const [currentSlide, setCurrentSlide] = useState(0);
+        const [direction, setDirection] = useState(0);
+
+        const nextSlide = useCallback(() => {
+          if (currentSlide < TOTAL_SLIDES - 1) {
+            setDirection(1);
+            setCurrentSlide(prev => prev + 1);
+          }
+        }, [currentSlide]);
+
+        const prevSlide = useCallback(() => {
+          if (currentSlide > 0) {
+            setDirection(-1);
+            setCurrentSlide(prev => prev - 1);
+          }
+        }, [currentSlide]);
+
+        useEffect(() => {
+          const handleKeyDown = (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space') {
+              nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+              prevSlide();
+            }
+          };
+          window.addEventListener('keydown', handleKeyDown);
+          return () => window.removeEventListener('keydown', handleKeyDown);
+        }, [nextSlide, prevSlide]);
+
+        const slideVariants = {
+          enter: (direction) => ({
+            x: direction > 0 ? 1000 : -1000,
+            opacity: 0,
+            scale: 0.9,
+            filter: "blur(4px)"
+          }),
+          center: {
+            zIndex: 1,
+            x: 0,
+            opacity: 1,
+            scale: 1,
+            filter: "blur(0px)",
+            transition: {
+              x: { type: "spring", stiffness: 300, damping: 30 },
+              opacity: { duration: 0.4 },
+              scale: { duration: 0.4 }
+            }
+          },
+          exit: (direction) => ({
+            zIndex: 0,
+            x: direction < 0 ? 1000 : -1000,
+            opacity: 0,
+            scale: 1.1,
+            filter: "blur(4px)",
+            transition: {
+              x: { type: "spring", stiffness: 300, damping: 30 },
+              opacity: { duration: 0.4 },
+              scale: { duration: 0.4 }
+            }
+          })
+        };
+
+        const renderSlideContent = (index) => {
+          switch (index) {
+            case 0: // CAPA
+              return (
+                <div className="flex flex-col items-center justify-center h-full text-center">
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 1 }}
+                    className="mb-8 p-6 border-2 border-[#3282B8] rounded-full bg-[#0A1B2A]/50 backdrop-blur-sm shadow-[0_0_50px_rgba(50,130,184,0.3)]"
+                  >
+                    <Scale size={64} className="text-[#3282B8]" />
+                  </motion.div>
+                  <motion.h1 
+                    initial={{ y: 20, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ delay: 0.3 }}
+                    className="text-5xl md:text-7xl font-bold font-heading text-transparent bg-clip-text bg-gradient-to-r from-white via-[#C8D1D9] to-[#3282B8] mb-6 max-w-5xl leading-tight"
+                  >
+                    Fundamentação Jurídica do Contrato de Compra e Venda
+                  </motion.h1>
+                  <motion.h2 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6 }}
+                    className="text-2xl md:text-3xl text-[#3282B8] font-light font-body mb-12 uppercase tracking-widest"
+                  >
+                    Atividade A3
+                  </motion.h2>
+                  
+                  <motion.div 
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.9 }}
+                    className="grid grid-cols-1 md:grid-cols-2 gap-8 text-left bg-[#113B4F]/30 p-8 rounded-xl border border-[#3282B8]/20 backdrop-blur-md"
+                  >
+                    <div>
+                      <p className="text-sm uppercase tracking-widest text-[#3282B8] font-bold mb-2">Professor</p>
+                      <p className="text-xl text-white font-body">Jelson Styburski</p>
+                    </div>
+                    <div>
+                      <p className="text-sm uppercase tracking-widest text-[#3282B8] font-bold mb-2">Acadêmicos</p>
+                      <ul className="text-lg text-[#C8D1D9] font-body space-y-1">
+                        <li>Aline Rodrigues</li>
+                        <li>Lelo Costa</li>
+                        <li>Larissa Tauane</li>
+                        <li>Patricia Nicoletti</li>
+                        <li>Wesley Geffer</li>
+                      </ul>
+                    </div>
+                  </motion.div>
+                </div>
+              );
+
+            case 1: // RESUMO DO CASO
+              return (
+                <div className="h-full flex flex-col justify-center">
+                  <SlideTitle subtitle="Entenda a Negociação">Resumo do Caso</SlideTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <Card delay={0.1}>
+                      <div className="flex items-center mb-4 text-[#3282B8]"><User className="mr-2" /> <span className="font-bold">Vendedor</span></div>
+                      <h3 className="text-2xl text-white font-heading">Sr. Carlos</h3>
+                      <p className="text-[#C8D1D9]">Engenheiro</p>
+                    </Card>
+                    <Card delay={0.2}>
+                      <div className="flex items-center mb-4 text-[#3282B8]"><User className="mr-2" /> <span className="font-bold">Comprador</span></div>
+                      <h3 className="text-2xl text-white font-heading">Sr. Luciano</h3>
+                      <p className="text-[#C8D1D9]">Médico</p>
+                    </Card>
+                    <Card delay={0.3}>
+                      <div className="flex items-center mb-4 text-[#3282B8]"><DollarSign className="mr-2" /> <span className="font-bold">Valor Total</span></div>
+                      <h3 className="text-3xl text-[#4ADE80] font-heading font-bold">R$ 92.000,00</h3>
+                    </Card>
+                    <Card delay={0.4} className="md:col-span-1">
+                      <div className="flex items-center mb-4 text-[#3282B8]"><Calendar className="mr-2" /> <span className="font-bold">Pagamento</span></div>
+                      <p className="text-white text-lg">Entrada + 6 Parcelas</p>
+                    </Card>
+                    <Card delay={0.5} className="md:col-span-2">
+                      <div className="flex items-center mb-4 text-[#3282B8]"><Shield className="mr-2" /> <span className="font-bold">Garantias e Condições</span></div>
+                      <ul className="text-[#C8D1D9] space-y-2 list-disc list-inside">
+                        <li>Cláusula rigorosa de atraso</li>
+                        <li>Rescisão automática após 2 parcelas</li>
+                      </ul>
+                    </Card>
+                  </div>
+                </div>
+              );
+
+            case 2: // ETAPAS
+              return (
+                <div className="h-full flex flex-col justify-center">
+                  <SlideTitle>Etapas da Análise</SlideTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 h-3/5">
+                    <Card className="flex flex-col justify-center items-center text-center border-t-4 border-t-[#3282B8]" delay={0.2}>
+                      <FileText size={64} className="mb-6 text-[#3282B8]" />
+                      <h3 className="text-3xl font-heading text-white mb-4">O Contrato</h3>
+                      <p className="text-lg text-[#C8D1D9] leading-relaxed">
+                        Estrutura formal do contrato de compra e venda. O que deve conter para ter validade jurídica.
+                      </p>
+                    </Card>
+                    <Card className="flex flex-col justify-center items-center text-center border-t-4 border-t-white" delay={0.4}>
+                      <Scale size={64} className="mb-6 text-white" />
+                      <h3 className="text-3xl font-heading text-white mb-4">Fundamentação</h3>
+                      <p className="text-lg text-[#C8D1D9] leading-relaxed">
+                        A base legal que sustenta cada cláusula. Por que citar cada artigo do Código Civil?
+                      </p>
+                    </Card>
+                  </div>
+                </div>
+              );
+
+            case 3: // IDENTIFICAÇÃO DAS PARTES
+              return (
+                <div className="h-full flex flex-col justify-center">
+                  <SlideTitle>Identificação das Partes</SlideTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <Card className="col-span-1 md:col-span-3 bg-[#0A1B2A]/80 border-none">
+                       <p className="text-xl text-white text-center font-light">Dados Pessoais Completos: <span className="text-[#3282B8] font-bold">RG, CPF, Endereço, Profissão e Estado Civil</span>.</p>
+                    </Card>
+                    <Card delay={0.2}>
+                      <ArticleBadge>Art. 104 CC</ArticleBadge>
+                      <p className="text-[#C8D1D9] italic text-sm">"A validade do negócio jurídico requer: I - agente capaz..."</p>
+                      <p className="mt-4 text-base text-[#3282B8] font-bold uppercase">Capacidade Civil</p>
+                    </Card>
+                    <Card delay={0.3}>
+                      <ArticleBadge>Art. 113 CC</ArticleBadge>
+                      <p className="text-[#C8D1D9] italic text-sm">"Os negócios jurídicos devem ser interpretados conforme a boa-fé..."</p>
+                      <p className="mt-4 text-base text-[#3282B8] font-bold uppercase">Boa-fé Objetiva</p>
+                    </Card>
+                    <Card delay={0.4}>
+                      <ArticleBadge>Art. 116 CC</ArticleBadge>
+                      <p className="text-[#C8D1D9] italic text-sm">"A manifestação de vontade subsiste ainda que o seu autor haja feito a reserva mental..."</p>
+                      <p className="mt-4 text-base text-[#3282B8] font-bold uppercase">Manifestação de Vontade</p>
+                    </Card>
+                  </div>
+                </div>
+              );
+
+            case 4: // DESCRIÇÃO DO BEM
+              return (
+                <div className="h-full flex flex-col justify-center items-center">
+                  <SlideTitle>Descrição do Bem</SlideTitle>
+                  <Card className="max-w-4xl w-full p-10 border-l-8 border-l-[#3282B8]">
+                    <div className="flex flex-col md:flex-row gap-8 items-center">
+                      <div className="flex-1">
+                        <h3 className="text-3xl font-heading text-white mb-6">Objeto do Contrato</h3>
+                        <ul className="space-y-4 text-lg text-[#C8D1D9]">
+                          <li className="flex items-center"><CheckCircle size={20} className="mr-3 text-[#3282B8]" /> Marca e Modelo</li>
+                          <li className="flex items-center"><CheckCircle size={20} className="mr-3 text-[#3282B8]" /> Placa e Renavam</li>
+                          <li className="flex items-center"><CheckCircle size={20} className="mr-3 text-[#3282B8]" /> Número do Chassi</li>
+                          <li className="flex items-center"><CheckCircle size={20} className="mr-3 text-[#3282B8]" /> Cor e Ano de Fabricação</li>
+                        </ul>
+                      </div>
+                      <div className="flex-1 bg-[#0A1B2A]/50 p-6 rounded-xl border border-[#3282B8]/20">
+                        <ArticleBadge>Art. 482 CC</ArticleBadge>
+                        <blockquote className="text-xl font-serif text-white italic leading-relaxed">
+                          "A compra e venda, quando pura, considerar-se-á obrigatória e perfeita, desde que as partes acordarem no objeto e no preço."
+                        </blockquote>
+                      </div>
+                    </div>
+                  </Card>
+                </div>
+              );
+
+            case 5: // PREÇO E PAGAMENTO
+              return (
+                <div className="h-full flex flex-col justify-center">
+                  <SlideTitle>Preço e Condições de Pagamento</SlideTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <Card className="flex flex-col justify-between bg-gradient-to-br from-[#113B4F] to-[#0A1B2A]">
+                      <div>
+                          <h3 className="text-2xl text-white font-bold mb-4">Estrutura do Pagamento</h3>
+                          <div className="space-y-4">
+                              <div className="flex justify-between items-center border-b border-[#3282B8]/30 pb-2">
+                                  <span className="text-[#C8D1D9]">Valor Total</span>
+                                  <span className="text-2xl text-white font-bold">R$ 92.000,00</span>
+                              </div>
+                              <div className="flex justify-between items-center border-b border-[#3282B8]/30 pb-2">
+                                  <span className="text-[#C8D1D9]">Entrada</span>
+                                  <span className="text-xl text-[#3282B8] font-bold">Definida</span>
+                              </div>
+                              <div className="flex justify-between items-center">
+                                  <span className="text-[#C8D1D9]">Parcelamento</span>
+                                  <span className="text-xl text-white">6x Fixas</span>
+                              </div>
+                          </div>
+                      </div>
+                    </Card>
+                    <div className="space-y-6">
+                      <Card delay={0.2}>
+                          <ArticleBadge>Art. 481 CC</ArticleBadge>
+                          <p className="text-[#C8D1D9]">
+                              "Pelo contrato de compra e venda, um dos contratantes se obriga a transferir o domínio de certa coisa, e o outro, a pagar-lhe certo preço em dinheiro."
+                          </p>
+                      </Card>
+                      <Card delay={0.4}>
+                          <ArticleBadge>Art. 395, Parágrafo Único CC</ArticleBadge>
+                          <p className="text-[#C8D1D9]">
+                             Se a prestação, devido à mora, se tornar inútil ao credor, este poderá enjeitá-la, e exigir a satisfação das perdas e danos.
+                          </p>
+                      </Card>
+                    </div>
+                  </div>
+                </div>
+              );
+
+            case 6: // POSSE E TRANSFERÊNCIA
+              return (
+                <div className="h-full flex flex-col justify-center">
+                  <SlideTitle>Posse e Transferência</SlideTitle>
+                  <div className="relative">
+                       {/* Visual Connector */}
+                      <div className="absolute left-1/2 top-0 bottom-0 w-1 bg-[#3282B8]/20 -translate-x-1/2 hidden md:block"></div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                          <div className="text-right space-y-4">
+                              <motion.div initial={{x: -50, opacity: 0}} animate={{x: 0, opacity: 1}} transition={{delay: 0.2}}>
+                                  <h3 className="text-2xl text-white font-bold">Reserva de Domínio</h3>
+                                  <p className="text-[#C8D1D9] mt-2">A posse indireta e a propriedade permanecem com o vendedor até a quitação integral.</p>
+                              </motion.div>
+                               <Card className="text-left bg-[#0A1B2A]" delay={0.3}>
+                                  <ArticleBadge>Art. 1.267 CC</ArticleBadge>
+                                  <p className="text-sm text-[#C8D1D9]">"A propriedade das coisas não se transfere pelos negócios jurídicos antes da tradição."</p>
+                              </Card>
+                          </div>
+
+                          <div className="text-left space-y-4">
+                              <motion.div initial={{x: 50, opacity: 0}} animate={{x: 0, opacity: 1}} transition={{delay: 0.4}}>
+                                   <h3 className="text-2xl text-white font-bold">Responsabilidade</h3>
+                                   <p className="text-[#C8D1D9] mt-2">O vendedor responde pela evicção e vícios da coisa.</p>
+                              </motion.div>
+                              <Card className="bg-[#0A1B2A]" delay={0.5}>
+                                  <ArticleBadge>Art. 447 CC</ArticleBadge>
+                                  <p className="text-sm text-[#C8D1D9]">"Nos contratos onerosos, o alienante responde pela evicção..."</p>
+                              </Card>
+                          </div>
+                      </div>
+                  </div>
+                </div>
+              );
+
+            case 7: // CLÁUSULA DE RESCISÃO
+              return (
+                <div className="h-full flex flex-col justify-center items-center relative overflow-hidden">
+                   {/* Dramatic Background Pulse */}
+                   <motion.div 
+                      animate={{ opacity: [0, 0.2, 0] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="absolute inset-0 bg-red-900/30 z-0 pointer-events-none"
+                   />
+                   
+                   <div className="z-10 text-center max-w-4xl w-full">
+                      <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5 }}>
+                          <AlertTriangle size={80} className="text-red-500 mx-auto mb-6" />
+                      </motion.div>
+                      
+                      <h2 className="text-5xl md:text-6xl font-bold font-heading text-white mb-8 tracking-tight">
+                          Cláusula de Rescisão
+                      </h2>
+
+                      <Card className="bg-red-950/40 border-red-500/50 backdrop-blur-md mb-8">
+                          <p className="text-3xl text-white font-bold leading-relaxed">
+                              Atraso de <span className="text-red-500 text-4xl">2 parcelas</span>
+                              <br/>
+                              = Rescisão Imediata
+                          </p>
+                      </Card>
+
+                      <div className="flex justify-center gap-6">
+                          <div className="bg-[#0A1B2A] px-6 py-3 rounded-lg border border-[#3282B8]/30">
+                              <span className="text-[#3282B8] font-bold text-xl block">Art. 395 CC</span>
+                              <span className="text-sm text-[#C8D1D9]">Mora do Devedor</span>
+                          </div>
+                          <div className="bg-[#0A1B2A] px-6 py-3 rounded-lg border border-[#3282B8]/30">
+                              <span className="text-[#3282B8] font-bold text-xl block">Art. 475 CC</span>
+                              <span className="text-sm text-[#C8D1D9]">Resolução do Contrato</span>
+                          </div>
+                      </div>
+                   </div>
+                </div>
+              );
+
+            case 8: // ENTREGA DE DOCUMENTOS
+              return (
+                <div className="h-full flex flex-col justify-center items-center">
+                  <SlideTitle>Entrega de Documentos</SlideTitle>
+                  <Card className="max-w-3xl w-full text-center py-12">
+                      <ScrollText size={64} className="mx-auto text-[#3282B8] mb-6" />
+                      <h3 className="text-3xl text-white font-heading font-bold mb-4">CRV e Nota Fiscal</h3>
+                      <p className="text-xl text-[#C8D1D9] mb-8">
+                          A entrega formal dos documentos ocorre apenas mediante a <span className="text-white font-bold">quitação integral</span> do valor.
+                      </p>
+                      <div className="flex flex-col md:flex-row justify-center gap-4">
+                          <ArticleBadge>Art. 285 CC</ArticleBadge>
+                          <ArticleBadge>Art. 286 CC</ArticleBadge>
+                      </div>
+                      <p className="mt-4 text-sm text-[#C8D1D9]/70">Cessão de crédito e transferência de obrigações.</p>
+                  </Card>
+                </div>
+              );
+
+            case 9: // GARANTIAS & ÔNUS
+              return (
+                <div className="h-full flex flex-col justify-center">
+                  <SlideTitle>Garantias e Ônus</SlideTitle>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <Card delay={0.1}>
+                          <div className="flex justify-between items-start mb-2">
+                              <h4 className="text-xl font-bold text-white">Evicção</h4>
+                              <ArticleBadge>Art. 447 CC</ArticleBadge>
+                          </div>
+                          <p className="text-[#C8D1D9] text-sm">Garantia contra perda da posse ou propriedade por decisão judicial.</p>
+                      </Card>
+
+                      <Card delay={0.2}>
+                          <div className="flex justify-between items-start mb-2">
+                              <h4 className="text-xl font-bold text-white">Responsabilidade</h4>
+                              <ArticleBadge>Art. 448 CC</ArticleBadge>
+                          </div>
+                          <p className="text-[#C8D1D9] text-sm">As partes podem reforçar, diminuir ou excluir a responsabilidade pela evicção.</p>
+                      </Card>
+
+                      <Card delay={0.3}>
+                          <div className="flex justify-between items-start mb-2">
+                              <h4 className="text-xl font-bold text-white">Vícios Ocultos</h4>
+                              <ArticleBadge>Art. 442 CC</ArticleBadge>
+                          </div>
+                          <p className="text-[#C8D1D9] text-sm">Opção do adquirente: rejeitar a coisa ou reclamar abatimento no preço.</p>
+                      </Card>
+
+                      <Card delay={0.4}>
+                          <div className="flex justify-between items-start mb-2">
+                              <h4 className="text-xl font-bold text-white">Vícios Redibitórios</h4>
+                              <ArticleBadge>Art. 443 CC</ArticleBadge>
+                          </div>
+                          <p className="text-[#C8D1D9] text-sm">Se o alienante conhecia o vício, restituirá o valor + perdas e danos.</p>
+                      </Card>
+                  </div>
+                </div>
+              );
+
+            case 10: // OUTRAS CLÁUSULAS
+              return (
+                <div className="h-full flex flex-col justify-center">
+                  <SlideTitle>Cláusulas Gerais</SlideTitle>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <Card className="flex flex-col items-center text-center h-full justify-center" delay={0.1}>
+                          <Shield className="mb-4 text-[#3282B8]" />
+                          <h4 className="text-white font-bold mb-2">Conservação</h4>
+                          <p className="text-xs text-[#C8D1D9]">Dever de manter o bem em perfeito estado.</p>
+                      </Card>
+                      <Card className="flex flex-col items-center text-center h-full justify-center" delay={0.2}>
+                          <MapPin className="mb-4 text-[#3282B8]" />
+                          <h4 className="text-white font-bold mb-2">Foro</h4>
+                          <p className="text-xs text-[#C8D1D9]">Eleição do local para dirimir conflitos.</p>
+                      </Card>
+                      <Card className="flex flex-col items-center text-center h-full justify-center" delay={0.3}>
+                          <Calendar className="mb-4 text-[#3282B8]" />
+                          <h4 className="text-white font-bold mb-2">Prazo</h4>
+                          <p className="text-xs text-[#C8D1D9]">Vigência e datas limites do contrato.</p>
+                      </Card>
+                      <Card className="flex flex-col items-center text-center h-full justify-center bg-[#3282B8]/20 border-[#3282B8]" delay={0.4}>
+                          <Key className="mb-4 text-white" />
+                          <h4 className="text-white font-bold mb-2">Liberdade</h4>
+                          <p className="text-xs text-[#C8D1D9]">Arts. 421 e 422: Liberdade contratual e Boa-fé.</p>
+                      </Card>
+                  </div>
+                </div>
+              );
+
+            case 11: // DICAS DE OURO
+              return (
+                 <div className="h-full flex flex-col justify-center items-center">
+                  <SlideTitle>Dicas de Ouro</SlideTitle>
+                  
+                  <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+                      <motion.div 
+                          initial={{ x: -50, opacity: 0 }}
+                          animate={{ x: 0, opacity: 1 }}
+                          className="space-y-4"
+                      >
+                          <h3 className="text-2xl text-[#3282B8] font-bold mb-4 font-heading border-b border-[#3282B8] pb-2 inline-block">Artigos Fundamentais</h3>
+                          <ul className="grid grid-cols-2 gap-4 text-lg text-white font-body">
+                              <li className="bg-[#0A1B2A] p-3 rounded border border-[#3282B8]/30 text-center hover:bg-[#3282B8] transition-colors">Art. 104</li>
+                              <li className="bg-[#0A1B2A] p-3 rounded border border-[#3282B8]/30 text-center hover:bg-[#3282B8] transition-colors">Art. 481</li>
+                              <li className="bg-[#0A1B2A] p-3 rounded border border-[#3282B8]/30 text-center hover:bg-[#3282B8] transition-colors">Art. 482</li>
+                              <li className="bg-[#0A1B2A] p-3 rounded border border-[#3282B8]/30 text-center hover:bg-[#3282B8] transition-colors">Art. 1.267</li>
+                          </ul>
+                      </motion.div>
+
+                      <motion.div 
+                          initial={{ scale: 0.9, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ delay: 0.3 }}
+                      >
+                          <div className="bg-gradient-to-br from-[#F59E0B] to-[#D97706] p-1 rounded-2xl shadow-[0_0_30px_rgba(245,158,11,0.3)]">
+                              <div className="bg-[#000] p-8 rounded-xl h-full flex flex-col justify-center items-center text-center">
+                                  <Award size={48} className="text-[#F59E0B] mb-6" />
+                                  <p className="text-2xl font-heading font-bold text-white leading-relaxed">
+                                      "Negócio jurídico sem identificar partes, objeto e preço = <span className="text-[#F59E0B]">problema jurídico na certa!</span>"
+                                  </p>
+                              </div>
+                          </div>
+                      </motion.div>
+                  </div>
+                 </div>
+              );
+
+            case 12: // ENCERRAMENTO
+              return (
+                <div className="h-full flex flex-col items-center justify-center text-center">
+                  <motion.div
+                    initial={{ scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: 1 }}
+                  >
+                      <h1 className="text-7xl font-bold font-heading text-white tracking-widest mb-4">OBRIGADO!</h1>
+                      <div className="w-24 h-1 bg-[#3282B8] mx-auto rounded-full"></div>
+                      <p className="mt-8 text-[#C8D1D9] font-light">Fundamentação Jurídica do Contrato de Compra e Venda</p>
+                  </motion.div>
+                </div>
+              );
+
+            default:
+              return null;
+          }
+        };
+
+        return (
+          <div className="relative w-screen h-screen overflow-hidden bg-black text-white font-body selection:bg-[#3282B8] selection:text-white">
+            <LegalBackground />
+            
+            <ProgressBar current={currentSlide} total={TOTAL_SLIDES} />
+            
+            <NavButton direction="left" onClick={prevSlide} disabled={currentSlide === 0} />
+            <NavButton direction="right" onClick={nextSlide} disabled={currentSlide === TOTAL_SLIDES - 1} />
+
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div
+                key={currentSlide}
+                custom={direction}
+                variants={slideVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="absolute inset-0 w-full h-full p-8 md:p-16 flex flex-col"
+              >
+                  {renderSlideContent(currentSlide)}
+              </motion.div>
+            </AnimatePresence>
+
+            <div className="fixed bottom-4 right-6 text-[#C8D1D9]/30 text-sm font-light tracking-widest z-50">
+              SLIDE {currentSlide + 1} / {TOTAL_SLIDES}
+            </div>
+          </div>
+        );
+      }
+
+      const root = createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
